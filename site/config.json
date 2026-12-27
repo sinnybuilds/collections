@@ -1,0 +1,30 @@
+{
+  "title": "ASSets",
+  "tagline": "Lego, kpop merch, McDonald's toys and everything else I collect, logged in one place.",
+  "categories": [
+    {
+      "id": "lego", "name": "Lego", "theme": "brick", "groupBy": "theme", "noun": "figures",
+      "blurb": "One tower per theme. Solid bricks are built, outlines are still in the box.",
+      "fields": ["theme", "type", "colour", "build_status", "set_number", "piece_count"],
+      "filters": ["theme", "build_status", "type", "colour"]
+    },
+    {
+      "id": "kpop", "name": "Kpop merch", "theme": "stage", "groupBy": "section", "noun": "pieces",
+      "blurb": "The whole 2PM and Lee Junho catalogue, with the ones I have lit up.",
+      "fields": ["event", "type", "colour", "version", "member", "section", "format", "region", "release_date", "catalog_no"],
+      "filters": ["event", "type", "colour", "member", "region"]
+    },
+    {
+      "id": "mcs", "name": "McDonald's toys", "theme": "store", "groupBy": "theme", "noun": "toys",
+      "blurb": "Step inside. Every toy gets a spot in the display case.",
+      "fields": ["theme", "type", "colour", "event", "release_date", "region"],
+      "filters": ["theme", "type", "colour", "region"]
+    },
+    {
+      "id": "other", "name": "Other collectibles", "theme": "plain", "groupBy": "type", "noun": "things",
+      "blurb": "Whatever doesn't have a shelf of its own yet.",
+      "fields": ["type", "colour", "theme", "event"],
+      "filters": ["type", "colour", "theme"]
+    }
+  ]
+}

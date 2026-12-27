@@ -1,0 +1,101 @@
+/* Home hero: a wall of the owner's own photos that lies back as you scroll. */
+.hero { position: relative; min-height: min(860px, calc(100svh - 64px)); display: grid; align-items: end; overflow: clip; margin-top: -64px; padding-top: 64px; }
+.wall { position: absolute; inset: 0; perspective: 1100px; -webkit-mask: linear-gradient(#000 25%, transparent 82%); mask: linear-gradient(#000 25%, transparent 82%); }
+.tilt { position: absolute; left: -6%; right: -6%; top: -4%; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 11.5vw, 180px), 1fr)); gap: clamp(8px, 1vw, 16px); transform: rotateX(16deg) scale(1.06); transform-origin: 50% 0; }
+.tile { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--up); }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.hero-text { position: relative; padding: 32px clamp(20px, 5vw, 72px) clamp(36px, 6vh, 72px); display: grid; gap: 14px; }
+.hero h1 { font-size: clamp(3.8rem, 2rem + 10vw, 10rem); line-height: .92; letter-spacing: -.05em; font-weight: 760; }
+.counts { display: flex; flex-wrap: wrap; gap: 12px clamp(24px, 4vw, 56px); margin-top: 14px; }
+.counts div { display: flex; flex-direction: column-reverse; }
+.counts dt { color: var(--dim); font-size: .92rem; }
+.counts dd { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem); font-weight: 640; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.counts a { text-decoration: none; } .counts a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tilt { animation: lieback linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    @keyframes lieback { to { transform: rotateX(46deg) scale(1.2) translateY(-4%); } }
+  }
+}
+
+/* One full-height panel per collection. They stack as you scroll. */
+.world { position: sticky; top: 0; height: 100svh; min-height: 560px; background: var(--bg); color: var(--ink); overflow: clip; border-radius: 34px 34px 0 0; box-shadow: 0 -18px 60px rgb(0 0 0 / .32); font-family: var(--body); }
+.world-link { height: 100%; display: grid; grid-template-columns: minmax(280px, 5fr) 8fr; align-items: center; gap: 24px; padding: 88px clamp(20px, 5vw, 72px) 40px; text-decoration: none; }
+.world-text { display: grid; gap: 14px; justify-items: start; position: relative; z-index: 1; }
+.world h2 { font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.6rem); line-height: .98; letter-spacing: -.035em; font-weight: 720; }
+.world-text > p { color: var(--dim); font-size: 1.12rem; max-width: 34ch; }
+.world-text .tally { color: var(--ink); font-family: var(--meta); font-size: 1rem; font-weight: 560; }
+[data-theme="brick"] .tally { font-size: .84rem; }
+.world-link:hover .btn { background: var(--go); color: var(--go-ink); }
+.world-scene { height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; min-width: 0; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .world-scene { animation: rise linear both; animation-timeline: view(); animation-range: entry 15% entry 100%; }
+    @keyframes rise { from { transform: translateY(70px) scale(.93); } }
+  }
+}
+
+/* Lego: a baseplate with a tower per theme */
+[data-theme="brick"].world, .t-brick .cat-head { background-image: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ink) 7%, transparent) 0 5px, transparent 5.6px); background-size: 26px 26px; }
+.city { width: 100%; height: 100%; max-height: 100%; min-height: 0; overflow: visible; }
+.plate { fill: var(--up); stroke: var(--line); }
+.tower { outline: none; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.city .tower[role] { cursor: pointer; }
+.city .tower[role]:hover, .city .tower:focus-visible { transform: translateY(-9px); }
+.tower:focus-visible polygon { stroke: var(--ink); stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .tower .b { animation: drop .6s cubic-bezier(.3,1.25,.5,1) backwards; animation-delay: calc(var(--i) * 26ms + var(--z) * 42ms); }
+  @keyframes drop { from { transform: translateY(-120px); opacity: 0; } }
+}
+
+/* Kpop: the crowd */
+.crowd-box { position: relative; width: 100%; height: 100%; min-height: 260px; }
+.crowd { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="stage"].world .world-link { grid-template: auto 1fr / 1fr; align-items: start; gap: 0; }
+[data-theme="stage"].world .world-scene { margin: 0 calc(-1 * clamp(20px, 5vw, 72px)) -40px; }
+.tip { position: absolute; transform: translate(-50%, -100%); background: var(--ink); color: var(--bg); padding: 5px 12px; border-radius: 9px; font-size: .84rem; font-weight: 560; max-width: 220px; pointer-events: none; opacity: 0; transition: opacity .15s; text-align: center; }
+.tip.on { opacity: 1; }
+
+/* Toy store: frontage outside, display cases inside */
+.store-scene { position: relative; width: 100%; max-width: 900px; }
+.front { width: 100%; display: block; }
+.front .kerb { fill: var(--line); }
+.front .roof { fill: #b8231a; } .front .beam { fill: #ffc83d; } .front .trim { fill: #ffc83d; }
+.front .wall { fill: #7d1c15; } .front .glass { fill: #ffe7ae; } .front .door { fill: #f9d587; stroke: #ffc83d; stroke-width: 6; }
+.front .cord { stroke: #7d1c15; stroke-width: 2; } .front .lamp { fill: #b8231a; }
+.front .shine { fill: none; stroke: #ffc83d; stroke-width: 6; }
+.window { position: absolute; left: 14.4%; width: 49.8%; top: 50.2%; height: 35.3%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3%; align-items: end; }
+.spot { height: 100%; display: flex; flex-direction: column; justify-content: end; }
+.spot::after { content: ""; height: 22%; background: #c6452f; border-radius: 6px 6px 0 0; border-top: 4px solid #ffc83d; flex: none; }
+.spot img { height: 70%; width: 82%; margin: 0 auto; object-fit: cover; border-radius: 8px 8px 0 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing 4.6s ease-in-out infinite alternate; } .swing:nth-of-type(even) { animation-delay: -2.1s; }
+  @keyframes swing { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+  .arm { transform-box: fill-box; transform-origin: 50% 100%; animation: wave 3.4s ease-in-out infinite; }
+  @keyframes wave { 0%, 52%, 100% { transform: rotate(0); } 60%, 76% { transform: rotate(26deg); } 68%, 84% { transform: rotate(-6deg); } }
+}
+
+/* Everything else: a quiet cabinet */
+.cabinet { width: min(100%, 720px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px; background: var(--up2); border-radius: 10px; }
+.slot { aspect-ratio: .84; background: linear-gradient(var(--bg), var(--up)); border-radius: 4px; border-bottom: 7px solid var(--line); display: grid; align-items: end; overflow: hidden; }
+.slot img { width: 100%; height: 100%; object-fit: cover; }
+
+.recent { position: relative; background: var(--bg); padding: 88px 0 56px; border-radius: 34px 34px 0 0; }
+.row-head { padding: 0 clamp(20px, 5vw, 72px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; }
+.row-head p { color: var(--dim); }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(158px, 19vw, 230px); gap: 16px; overflow-x: auto; padding: 4px clamp(20px, 5vw, 72px) 20px; scroll-snap-type: x proximity; scroll-padding-inline: clamp(20px, 5vw, 72px); scrollbar-width: thin; }
+.rail .card { scroll-snap-align: start; background: none; content-visibility: visible; }
+.rail .card, .page .card { --ink: inherit; color: inherit; }
+.invite { padding: 48px clamp(20px, 5vw, 72px) 96px; display: grid; gap: 14px; justify-items: start; }
+.invite p { max-width: 52ch; color: var(--dim); }
+
+@media (max-width: 860px) {
+  .world-link { grid-template: auto minmax(0, 1fr) / 1fr; padding-top: 128px; gap: 18px; padding-bottom: 28px; }
+  .world, .recent { border-radius: 26px 26px 0 0; }
+  .world-text { gap: 10px; } .world-text > p { font-size: 1.02rem; }
+  .city { max-height: 100%; }
+  .cabinet { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .hero { margin-top: -110px; padding-top: 110px; min-height: calc(100svh - 40px); }
+}
+@media (max-height: 620px) { .world { position: relative; } }

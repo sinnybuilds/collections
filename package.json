@@ -1,0 +1,13 @@
+{
+  "name": "collections",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:offline": "node scripts/build.mjs --offline",
+    "sync": "node scripts/sync-sheet.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "sharp": "^0.34.0" }
+}
