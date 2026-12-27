@@ -68,7 +68,10 @@ export function categoryPage(ctx, cat) {
   const el = h('article', { class: `category t-${cat.theme}` },
     cats.length > 1 && h('nav', { class: 'hop', 'aria-label': 'Collections' }, cats.map(c => h('a', { href: link(`/c/${c.id}`), 'aria-current': c === cat && 'page' }, c.name))),
     h('header', { class: 'cat-head' }, h('div', { class: 'cat-text' }, h('h1', {}, cat.name), cat.blurb && h('p', { class: 'lead' }, cat.blurb),
-      cat.theme === 'store' && menuBoard(items), hint, store.canEdit && h('a', { class: 'btn solid', href: link(`/add/${cat.id}`) }, `Add to ${cat.name}`)),
+      cat.theme === 'store' && menuBoard(items), hint,
+      h('div', { class: 'acts' }, store.canEdit && h('a', { class: 'btn solid', href: link(`/add/${cat.id}`) }, `Add to ${cat.name}`),
+        cat.theme === 'stage' && items.some(isOwned) && h('a', { class: 'btn', href: link('/room') }, 'Visit the room'),
+        items.length > 0 && store.canEdit && h('a', { class: 'btn', href: link(`/sort/${cat.id}`) }, 'Sort by swiping'))),
       h('div', { class: 'cat-scene' }, art)),
     items.length > 0 && tools, h('p', { class: 'sr', role: 'status' }, `${owned} owned of ${items.length}`), shelf,
     next !== cat && h('p', { class: 'onward' }, h('a', { class: 'btn', href: link(`/c/${next.id}`) }, `Next: ${next.name}`)));

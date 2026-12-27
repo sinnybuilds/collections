@@ -7,6 +7,8 @@ import { openItem } from './views/item.js';
 import { formPage } from './views/form.js';
 import { setupPage, importPage } from './views/setup.js';
 import { ownerPage } from './views/owner.js';
+import { sortPage } from './views/sort.js';
+import { roomPage } from './views/room.js';
 import { shareDialog } from './views/share.js';
 
 const main = document.getElementById('main'), bar = document.getElementById('bar'), foot = document.getElementById('foot'), sheet = document.getElementById('sheet');
@@ -69,7 +71,8 @@ function drawBar(ctx) {
   } }, document.documentElement.dataset.mode === 'dark' ? 'Use light mode' : 'Use dark mode');
   const menu = h('div', { id: 'menu', popover: 'auto' },
     config.categories.map(c => h('a', { class: 'item', href: link(`/c/${c.id}`) }, c.name)), h('hr'),
-    h('a', { class: 'item', href: link('/wishlist') }, 'Wishlist'), h('a', { class: 'item', href: link('/tracking') }, 'On the way'), h('hr'),
+    h('a', { class: 'item', href: link('/wishlist') }, 'Wishlist'), h('a', { class: 'item', href: link('/tracking') }, 'On the way'),
+    config.categories.some(c => c.theme === 'stage') && h('a', { class: 'item', href: link('/room') }, 'The room'), h('hr'),
     store.canEdit && h('a', { class: 'item', href: link('/add') }, 'Add an item'),
     h('button', { type: 'button', class: 'item', onclick: () => { menu.hidePopover(); shareDialog(ctx); } }, 'Share'), mode, h('hr'),
     store.mode === 'public' ? h('a', { class: 'item', href: '#/setup' }, 'Make your own tracker') : h('a', { class: 'item', href: '#/' }, 'Back to the original collection'),
@@ -101,6 +104,8 @@ function page(ctx) {
   const [first, second] = ctx.at.parts;
   if (!first) return home(ctx);
   if (first === 'c' && ctx.store.category(second)) return categoryPage(ctx, ctx.store.category(second));
+  if (first === 'sort' && ctx.store.category(second)) return sortPage(ctx, ctx.store.category(second));
+  if (first === 'room' && ctx.store.config.categories.some(c => c.theme === 'stage')) return roomPage(ctx, ctx.store.config.categories.find(c => c.theme === 'stage'));
   if (first === 'search') return searchPage(ctx);
   if (first === 'wishlist') return wishlistPage(ctx);
   if (first === 'tracking') return trackingPage(ctx);

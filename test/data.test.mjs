@@ -110,3 +110,32 @@ test('the Sheet script uses the same listing parser and private list as the site
   for (const p of PRIVATE) assert.ok(gs.includes(`'${p}'`), p);
   assert.ok(Object.values(FIELDS).every(f => f.label));
 });
+
+test('the sorter puts PenPen plushies on their own shelf and offers the right listing first', async () => {
+  const { sectionsOf, guesses, asksEvent, matches, eventsFor, shortEvent, PLUSH_SECTION } = await import('../site/js/sorting.js');
+  const all = [
+    { id: 'a', official_name: 'PenPen face pouch', type: 'merch', section: 'PengPeng goods', event: 'PenPen plushies to identify', have: 'owned' },
+    { id: 'b', official_name: 'SOFT TOY - Emperor PenPen', type: 'merch', section: 'PengPeng goods', event: '2PM『White Day Collection』 2024', images: [{}] },
+    { id: 'c', official_name: 'NO.5', type: 'album', format: 'CD', section: 'Korean albums & singles', region: 'Korea', event: 'NO.5' },
+  ];
+  const sections = sectionsOf(all, 'section');
+  assert.equal(guesses(all[1], sections, 'section')[0], PLUSH_SECTION);
+  assert.equal(guesses(all[2], sections, 'section')[0], 'Korean albums & singles');
+  assert.deepEqual([asksEvent(all[0]), asksEvent(all[1]), asksEvent(all[2])], [true, false, false]);
+  const guide = [{ event: "LEE JUNHO FAN MEETING 2026 'Stunning Us'", name: 'PENPEN FACE POUCH (BABY ver.)', kind: 'goods', year: '2026' }];
+  assert.equal(matches(all[0], all, guide)[0].name, 'PENPEN FACE POUCH (BABY ver.)');
+  assert.ok(!eventsFor(all, guide).some(e => /to identify/.test(e)));
+  assert.equal(shortEvent("2PM 15th Anniversary Concert 'It's 2PM' 2023"), "It's 2PM");
+  assert.equal(shortEvent('2PM『White Day Collection』 2024'), 'White Day Collection');
+});
+
+test('the Sorted tab fills only the cells it names, and can empty one', async () => {
+  const items = [['id', 'section', 'event', 'price_paid'], ['a', 'Old', 'Keep', 12], ['b', 'Old', 'Gone', 5]], shown = [];
+  const sheet = rows => ({ getDataRange: () => ({ getValues: () => rows, getDisplayValues: () => rows }), getRange: (r, c) => ({ setValue: v => { rows[r - 1][c - 1] = v; } }) });
+  const tabs = { Items: sheet(items), Sorted: sheet([['id', 'section', 'event'], ['a', 'New', ''], ['b', '', '(empty)'], ['zz', 'New', '']]) };
+  const box = vm.createContext({ SpreadsheetApp: { getUi: () => ({ alert: t => shown.push(t) }), getActive: () => ({ getSheetByName: n => tabs[n] }) } });
+  vm.runInContext(await read('sheet/Code.gs'), box);
+  box.applySorted();
+  assert.deepEqual(items.slice(1), [['a', 'New', 'Keep', 12], ['b', 'Old', '', 5]]);
+  assert.match(shown[0], /2 rows updated.*zz/);
+});

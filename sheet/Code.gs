@@ -10,6 +10,7 @@ var TAB = 'Items';
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Collection')
     .addItem('Fill in details from listing links', 'fillFromLinks')
+    .addItem('Apply the Sorted tab', 'applySorted')
     .addSeparator()
     .addItem('Show owner key', 'showKey')
     .addItem('Make a new owner key', 'newKey')
@@ -48,6 +49,21 @@ function fillFromLinks() {
     } catch (e) { failed++; }
   });
   SpreadsheetApp.getUi().alert(done + ' filled in, ' + failed + ' could not be read.' + (left ? ' ' + left + ' left, run it again.' : ''));
+}
+
+/** Copies answers from the site's sorter, pasted into a tab called Sorted, onto the matching rows. Blank cells are left alone. */
+function applySorted() {
+  var ui = SpreadsheetApp.getUi(), tab = SpreadsheetApp.getActive().getSheetByName('Sorted');
+  if (!tab) { ui.alert('Make a tab called Sorted first, and paste the table from the site into cell A1.'); return; }
+  var rows = tab.getDataRange().getDisplayValues(), names = rows[0], t = table(), done = 0, missing = [];
+  if (names[0] !== 'id') { ui.alert('The first cell of the Sorted tab should say id. Paste the whole table into cell A1.'); return; }
+  rows.slice(1).forEach(function (r) {
+    if (!r[0]) return;
+    var change = {};
+    names.forEach(function (k, i) { if (i && k && r[i] !== '') change[k] = r[i] === '(empty)' ? '' : r[i]; });
+    try { writeCells(t, findRow(t, r[0]), change); done++; } catch (e) { missing.push(r[0]); }
+  });
+  ui.alert(done + ' rows updated.' + (missing.length ? ' Not found: ' + missing.join(', ') : ' You can delete the Sorted tab now.'));
 }
 
 function lookup(url) {

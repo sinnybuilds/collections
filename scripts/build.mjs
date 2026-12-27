@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
-import { ROOT, loadConfig, loadItems } from './lib/data.mjs';
+import { ROOT, loadConfig, loadItems, readCSV } from './lib/data.mjs';
 import { fetchListing } from './lib/listing.mjs';
 
 const offline = process.argv.includes('--offline');
@@ -98,6 +98,11 @@ await cp(path.join(ROOT, 'site'), OUT, { recursive: true });
 await fillFromListings(items);
 await pool(items, 6, attachImages);
 await writeFile(path.join(OUT, 'data/items.json'), JSON.stringify({ updated: new Date().toISOString(), items }));
+// Listings the sorter offers as matches, on top of what is already in the collection.
+const guideFile = path.join(ROOT, 'data/merch-guide.csv');
+const guide = existsSync(guideFile) ? await readCSV(guideFile) : [];
+await pool(guide, 6, async g => { const made = g.image_url && await makeImage(g.image_url); if (made) g.images = [made]; else if (g.image_url && !gone.has(g.image_url)) g.images = [{ thumb: g.image_url, full: g.image_url }]; });
+await writeFile(path.join(OUT, 'data/merch-guide.json'), JSON.stringify(guide));
 await writeFile(path.join(OUT, '.nojekyll'), '');
 warnings.slice(0, 20).forEach(w => console.warn('warning:', w));
 if (warnings.length > 20) console.warn(`warning: ${warnings.length - 20} more`);

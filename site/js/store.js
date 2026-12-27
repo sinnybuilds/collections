@@ -51,6 +51,44 @@ export const owner = {
   },
 };
 
+/**
+ * Sorting decisions on the public site. They show on this device at once, and wait here until the Sheet has them.
+ * Each one holds only the columns that changed, so nothing else in the row is touched.
+ */
+export const edits = {
+  all() { try { return JSON.parse(localStorage.getItem('edits')) || {}; } catch { return {}; } },
+  write(v) { localStorage.setItem('edits', JSON.stringify(v)); },
+  put(id, changes) { const all = this.all(); all[id] = { changes: { ...all[id]?.changes, ...changes }, at: Date.now(), touched: !!(all[id]?.touched || all[id]?.sent) }; this.write(all); },
+  drop(id) { const all = this.all(); delete all[id]; this.write(all); },
+  waiting() { return Object.entries(this.all()).filter(([, e]) => !e.sent); },
+  /** Forget the ones the published site has caught up with. Google can take some minutes to republish, hence the margin. */
+  tidy(updated) {
+    const all = this.all(), built = Date.parse(updated) - 15 * 60000;
+    for (const [id, e] of Object.entries(all)) if (e.sent && e.sent < built) delete all[id];
+    this.write(all);
+  },
+  async send() {
+    if (sending) return sending;
+    sending = (async () => {
+      let sent = 0; const failed = [];
+      for (const [id, e] of this.waiting()) {
+        try { await owner.call('update', { item: { id, ...e.changes } }); }
+        catch (err) { if (!/^No row/.test(err.message)) throw err; failed.push(id); continue; }
+        const all = this.all();
+        if (all[id]?.at === e.at) { all[id].sent = Date.now(); this.write(all); }
+        sent++;
+      }
+      return { sent, failed };
+    })();
+    try { return await sending; } finally { sending = null; }
+  },
+};
+let sending = null;
+
+let guideCache;
+/** Shop listings that help tell which event a piece came from. */
+export const loadGuide = () => (guideCache ??= fetch('data/merch-guide.json').then(r => (r.ok ? r.json() : [])).catch(() => []));
+
 export async function loadMine() {
   const saved = await idb('readonly', s => s.get('mine')).catch(() => null);
   return saved ? { mode: 'my', prefix: '/my', config: saved.config, items: saved.items } : null;
@@ -113,7 +151,9 @@ export function cleanItems(items, config) {
 export async function openStore(where, code) {
   const base = where === 'my' ? await loadMine() : where === 'shared' ? await unpackShare(code) : await loadPublic();
   if (!base) return null;
-  const store = { ...base, items: base.items.map(withImages) };
+  let changed = {};
+  if (base.mode === 'public') { edits.tidy(base.updated); changed = edits.all(); }
+  const store = { ...base, items: base.items.map(it => ({ ...withImages({ ...it, ...changed[it.id]?.changes }) })) };
   store.byId = id => store.items.find(i => i.id === id);
   store.category = id => store.config.categories.find(c => c.id === id);
   store.canEdit = store.mode === 'my' || (store.mode === 'public' && !!owner.get());
@@ -137,6 +177,20 @@ export async function openStore(where, code) {
     if (old?.groupImage) pub.groupImage = old.groupImage;
     if (old) base.items[base.items.indexOf(old)] = pub; else base.items.push(pub);
     return 'saved';
+  };
+  /** Saves a few columns of an item that is already there. */
+  store.patch = async (id, changes) => {
+    Object.assign(store.byId(id), changes);
+    const from = base.items.find(x => x.id === id);
+    if (store.mode === 'my') {
+      Object.assign(base.items.find(x => x.id === id), changes);
+      await saveMine(base.config, base.items);
+    } else {
+      edits.put(id, changes);
+      // Undone before it ever reached the Sheet: nothing left to send.
+      const now = edits.all()[id].changes;
+      if (!edits.all()[id].touched && Object.entries(now).every(([k, v]) => (from[k] || '') === v)) edits.drop(id);
+    }
   };
   store.remove = async id => {
     if (store.mode !== 'my') throw new Error('Delete the row in your Sheet to remove an item from the site.');
