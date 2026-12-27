@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
 import { ROOT, loadConfig, loadItems, readCSV } from './lib/data.mjs';
+import { twice } from '../site/js/sorting.js';
 import { fetchListing } from './lib/listing.mjs';
 
 const offline = process.argv.includes('--offline');
@@ -89,7 +90,7 @@ async function attachImages(it) {
 }
 
 const config = await loadConfig();
-const items = await loadItems(config);
+const items = (await loadItems(config)).filter(it => !twice(it));
 await rm(OUT, { recursive: true, force: true });
 await mkdir(path.join(OUT, 'img'), { recursive: true });
 await mkdir(path.join(OUT, 'data'), { recursive: true });

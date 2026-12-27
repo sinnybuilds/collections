@@ -2,6 +2,7 @@
 //   public  the owner's collection, built from the Sheet (editing goes through the owner's Sheet)
 //   my      a tracker someone made for themselves, kept in their own browser
 //   shared  a small tracker opened from a share link, read only
+import { twice } from './sorting.js';
 import { normaliseItem, assignIds, withoutPrivate, PUBLIC } from './fields.js';
 
 const DB = 'collection-tracker';
@@ -153,7 +154,7 @@ export async function openStore(where, code) {
   if (!base) return null;
   let changed = {};
   if (base.mode === 'public') { edits.tidy(base.updated); changed = edits.all(); }
-  const store = { ...base, items: base.items.map(it => ({ ...withImages({ ...it, ...changed[it.id]?.changes }) })) };
+  const store = { ...base, items: base.items.map(it => ({ ...withImages({ ...it, ...changed[it.id]?.changes }) })).filter(it => !twice(it)) };
   store.byId = id => store.items.find(i => i.id === id);
   store.category = id => store.config.categories.find(c => c.id === id);
   store.canEdit = store.mode === 'my' || (store.mode === 'public' && !!owner.get());

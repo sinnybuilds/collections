@@ -19,7 +19,7 @@ Site: https://sinnybuilds.github.io/collections/
 - **Wishlist**: `have` = `wishlist`. **Parcels**: set `tracking` to ordered, paid, shipped, at forwarder or arrived.
 - **Prices, shipping, fees, amount owed and parcel numbers** are the pink columns. They stay in the Sheet. The Website tab leaves them out, and the sync drops them again in case they ever slip in.
 - **Sort by swiping**: open Kpop merch on the site, then Sort by swiping (turn on editing under Owner first). Right is yes, left is no. Things with no event yet are shown next to shop listings so you can match them. With step 3 above done, answers go straight into the Sheet. Without it, press Copy as a table, paste into a new tab called `Sorted`, and choose Collection > Apply the Sorted tab (this needs the script pasted in, but not the web app).
-- **More listings to match against**: add rows to [data/merch-guide.csv](data/merch-guide.csv). Listings with no event are ones where the shop didn't say.
+- **More listings to match against**: add rows to [data/merch-guide.csv](data/merch-guide.csv). `fits` lists the ids of your items that a listing looks like, so it is offered first.
 - **The room**: Menu > The room. Everything you own stands on a shelf, grouped by event. Plushies are drawn from the words in their name, so "strawberry" gets a strawberry hat. The looks are listed in [site/js/pixels.js](site/js/pixels.js). Swaps you make with Move things are kept in that browser.
 - **Change titles, colours of a page, fields or filters**: [site/config.json](site/config.json).
 

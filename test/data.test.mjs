@@ -124,6 +124,9 @@ test('the sorter puts PenPen plushies on their own shelf and offers the right li
   assert.deepEqual([asksEvent(all[0]), asksEvent(all[1]), asksEvent(all[2])], [true, false, false]);
   const guide = [{ event: "LEE JUNHO FAN MEETING 2026 'Stunning Us'", name: 'PENPEN FACE POUCH (BABY ver.)', kind: 'goods', year: '2026' }];
   assert.equal(matches(all[0], all, guide)[0].name, 'PENPEN FACE POUCH (BABY ver.)');
+  const twin = { id: 'd', official_name: 'BAG CHARM - PenPen', type: 'merch', have: 'owned', event: 'X', images: [{}] };
+  const first = matches(all[0], [...all, twin], [...guide, { fits: 'a', same_as: 'd' }])[0];
+  assert.deepEqual([first.id, first.taken], ['d', true]);
   assert.ok(!eventsFor(all, guide).some(e => /to identify/.test(e)));
   assert.equal(shortEvent("2PM 15th Anniversary Concert 'It's 2PM' 2023"), "It's 2PM");
   assert.equal(shortEvent('2PM『White Day Collection』 2024'), 'White Day Collection');

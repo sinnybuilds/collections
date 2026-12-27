@@ -1,5 +1,7 @@
 // The thinking behind the sorter: what a thing probably is, and which event it probably came from.
 
+import { list } from './fields.js';
+
 export const PLUSH_SECTION = 'PenPen plushies';
 const words = it => [it.nickname, it.official_name, it.name, it.version, it.colour, it.tags].filter(Boolean).join(' ').toLowerCase();
 export const isPenpen = it => /pen ?pen|peng ?peng|펭|ペンペン/.test(words(it));
@@ -38,19 +40,26 @@ export function guesses(it, sections, key) {
 export const asksEvent = it => noEvent(it) && (isPlush(it) || /merch|goods/.test(`${it.type || ''} ${it.format || ''}`.toLowerCase()));
 
 const LOOKS = ['strawberry', 'panda', 'sunflower', 'star', 'snow', 'silver', 'heart', 'devil', 'angel', 'bath', 'sunny', 'yellow', 'scarf', 'crown', 'pouch', 'clip', 'voice', 'baby', 'red', 'blue', 'black', 'pink', 'big', 'small', 'mini', 'keyring', 'cushion', 'face', 'flat', 'sitting', 'taiyaki', 'fish'];
-/** Listings that could be this item: from the rest of the collection and from the shop guide. */
+/** A row marked as logged twice. It stays in the Sheet but not on the site. */
+export const twice = it => /duplicate-of:/.test(it.tags || '');
+/**
+ * Listings that could be this item: from the rest of the collection and from the shop guide.
+ * In the guide, `fits` names the items a listing looks like, and `same_as` points to something already in the collection.
+ */
 export function matches(it, items, guide) {
+  const looks = g => list(g.fits).includes(it.id), twins = new Set(guide.filter(g => g.same_as && looks(g)).map(g => g.same_as));
   const mine = words(it), plush = isPlush(it), penpen = isPenpen(it);
   const pool = [
-    ...items.filter(o => o.id !== it.id && !noEvent(o) && (o.type === 'merch' || isPlush(o)) && isPenpen(o) === penpen && o.images?.length)
-      .map(o => ({ name: o.official_name || o.nickname || '', event: o.event, images: o.images, listing_url: o.listing_url || '', image_url: o.image_url || '', kind: isPlush(o) ? 'plush' : 'goods', year: (o.release_date || '').slice(0, 4), taken: o.have === 'owned' })),
-    ...(penpen ? guide.map(g => ({ ...g, taken: false })) : []),
+    ...items.filter(o => o.id !== it.id && !noEvent(o) && (o.type === 'merch' || isPlush(o)) && (isPenpen(o) === penpen || twins.has(o.id)) && o.images?.length)
+      .map(o => ({ id: o.id, hint: twins.has(o.id), name: o.official_name || o.nickname || '', event: o.event, images: o.images, listing_url: o.listing_url || '', image_url: o.image_url || '', kind: isPlush(o) ? 'plush' : 'goods', year: (o.release_date || '').slice(0, 4), taken: o.have === 'owned' })),
+    ...(penpen ? guide.filter(g => g.name).map(g => ({ ...g, hint: looks(g), taken: false })) : []),
   ];
   const seen = new Set();
   return pool.map(c => {
     const theirs = words(c); let n = (c.kind === 'plush') === plush ? 4 : 0;
     for (const w of LOOKS) if (mine.includes(w) && theirs.includes(w)) n += 3;
     if (!noEvent(it) && c.event === it.event) n += 6;
+    if (c.hint) n += 30;
     if (c.taken) n -= 3; // You already logged that one, so this is probably another.
     if (!c.images?.length) n -= 2;
     return [c, n];
@@ -63,7 +72,7 @@ export function eventsFor(items, guide) {
   const when = new Map();
   const add = (name, date) => { if (name && !/to identify/i.test(name) && (when.get(name) || '') <= (date || '')) when.set(name, date || ''); };
   items.filter(it => it.type === 'merch' || isPlush(it)).forEach(it => add(it.event, it.release_date));
-  guide.forEach(g => add(g.event, g.year));
+  guide.filter(g => g.name).forEach(g => add(g.event, g.year));
   return [...when].sort((a, b) => b[1].localeCompare(a[1])).map(([k]) => k);
 }
 

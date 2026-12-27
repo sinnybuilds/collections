@@ -64,7 +64,7 @@ export function roomPage(ctx, cat) {
     const img = new Image(); art.set(it.id, null);
     img.onload = () => {
       const small = h('canvas', { width: 20, height: 20 }), c = small.getContext('2d'), side = Math.min(img.naturalWidth, img.naturalHeight);
-      c.imageSmoothingQuality = 'high'; c.filter = 'saturate(1.35) contrast(1.15) brightness(1.08)'; c.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 20, 20);
+      c.imageSmoothingQuality = 'high'; c.filter = 'saturate(1.3) contrast(1.08)'; c.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 20, 20);
       art.set(it.id, small); later();
     };
     img.src = src; return null;

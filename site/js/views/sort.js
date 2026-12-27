@@ -69,11 +69,12 @@ export function sortPage(ctx, cat) {
     const c = options[turn];
     ask.textContent = c ? 'Is it this one?' : 'Which event is it from?';
     const mine = h('div', { class: 'swipe still' }, h('div', { class: 'pic' }, photo(it, cat.theme, { eager: true, size: 'full' })), h('div', { class: 'cap' }, h('span', {}, 'Yours'), h('strong', {}, titleOf(it))));
-    const front = c && face({ ...c, id: c.name, official_name: c.name, type: 'merch' }, [h('span', {}, c.event || 'Event not listed'), h('strong', {}, c.name), c.listing_url && h('a', { href: c.listing_url, target: '_blank', rel: 'noopener noreferrer' }, 'See the listing')]);
+    const front = c && face({ ...c, id: c.name, official_name: c.name, type: 'merch' }, [h('span', {}, c.event || 'Event not listed'), c.taken && h('span', { class: 'also' }, 'Already in your log'), h('strong', {}, c.name), c.listing_url && h('a', { href: c.listing_url, target: '_blank', rel: 'noopener noreferrer' }, 'See the listing')]);
     table.className = 'table two'; table.replaceChildren(...[mine, front].filter(Boolean));
     if (front) drag(front); no.hidden = yes.hidden = !c;
     const events = h('select', { 'aria-label': 'Pick the event', onchange: e => e.target.value && commit({ [key]: picked, event: e.target.value }) }, h('option', { value: '' }, 'Pick the event from a list'), eventsFor(all, guide).map(n => h('option', { value: n }, n)));
     tray.replaceChildren(c && h('p', { class: 'aside' }, `Listing ${turn + 1} of ${options.length}`), h('div', { class: 'picks' }, events,
+      c?.taken && h('button', { type: 'button', class: 'btn', onclick: () => commit({ tags: [it.tags, `duplicate-of:${c.id}`].filter(Boolean).join(';') }) }, 'Same one, logged twice'),
       c?.event && h('button', { type: 'button', class: 'btn', onclick: () => commit({ [key]: picked, event: c.event }) }, 'Same event, different item'),
       h('button', { type: 'button', class: 'btn', onclick: () => commit({ [key]: picked }) }, 'Not sure, leave the event')), maker('New event', name => commit({ [key]: picked, event: name })));
   }
